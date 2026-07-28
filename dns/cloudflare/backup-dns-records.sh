@@ -60,7 +60,7 @@ done
     else
       echo ','
     fi
-    echo "$record" | jq -c 'del(.id, .zone_id, .created_on, .modified_on, .meta)'
+      echo "$record" | jq -c 'del(.id, .zone_id, .created_on, .modified_on, .meta, .proxiable, .comment_modified_on, .settings, .tags, .comment)'
   done
   echo ''
   echo '  ]'
@@ -102,6 +102,9 @@ for record in "${all_records[@]}"; do
       echo "$bind_name  $ttl  IN  MX  $priority $content" >> "$ZONE_BACKUP"
       ;;
     TXT)
+      # Strip existing quotes from API response, then add our own
+      content="${content#\"}"
+      content="${content%\"}"
       echo "$bind_name  $ttl  IN  TXT  \"$content\"" >> "$ZONE_BACKUP"
       ;;
     CAA)
